@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync *)",
+      "Bash(npm create *)",
+      "Bash(pip index *)",
+      "Bash(uv pip *)",
+      "Bash(npm install *)",
+      "Bash(python -c \"from app.core.response import ok; from app.api.divination import router; print\\('Backend imports OK'\\)\")",
+      "Bash(python -c ' *)"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "astrologer"
+version = "0.1.0"
+description = "AI-powered I Ching divination platform"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.128.0",
+    "uvicorn>=0.40.0",
+    "sqlalchemy>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "openai>=2.0.0",
+    "lunar-python>=1.4.8",
+    "bcrypt>=4.0.0",
+    "pyjwt>=2.8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"

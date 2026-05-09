@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-yijing-bg: #1a1410;
+  --color-yijing-panel: #2a2420;
+  --color-yijing-border: #4a3f35;
+  --color-yijing-gold: #c9a96e;
+  --color-yijing-red: #c44b4b;
+  --color-yijing-text: #e8dcc8;
+  --color-yijing-text-dim: #8a7e6e;
+  --color-yijing-accent: #5b8c5a;
+}
+
+body {
+  margin: 0;
+  font-family: 'Georgia', 'Noto Serif SC', serif;
+  background: linear-gradient(135deg, #1a1410 0%, #2a1f16 50%, #1a1410 100%);
+  color: #e8dcc8;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1410;
+}
+::-webkit-scrollbar-thumb {
+  background: #4a3f35;
+  border-radius: 3px;
+}
+
+@keyframes coinFlip {
+  0%   { transform: translateY(0) rotateY(0deg) rotateX(0deg); }
+  15%  { transform: translateY(-40px) rotateY(180deg) rotateX(30deg); }
+  30%  { transform: translateY(-60px) rotateY(360deg) rotateX(60deg); }
+  45%  { transform: translateY(-40px) rotateY(540deg) rotateX(30deg); }
+  60%  { transform: translateY(-20px) rotateY(720deg) rotateX(0deg); }
+  75%  { transform: translateY(-5px) rotateY(810deg) rotateX(0deg); }
+  90%  { transform: translateY(2px) rotateY(900deg); }
+  100% { transform: translateY(0) rotateY(900deg) rotateX(0deg); }
+}
+
+.animate-coinFlip {
+  animation: coinFlip 0.85s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease-out;
+}
