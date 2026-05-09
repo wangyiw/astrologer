@@ -77,7 +77,7 @@ export default function App() {
         {tab === 'divination' && <Divination />}
         {tab === 'coin' && <CoinDivination />}
         {tab === 'huangli' && <HuangLi />}
-        {tab === 'history' && <HistoryList onSelect={(id) => console.log('select', id)} />}
+        {tab === 'history' && <HistoryList />}
       </main>
 
       <footer className="border-t border-yijing-border py-4 text-center space-y-1.5">

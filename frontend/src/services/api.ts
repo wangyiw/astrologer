@@ -19,7 +19,7 @@ async function req<T>(url: string, options?: RequestInit): Promise<T> {
   return json.data;
 }
 
-import type { DivinationResult, HuangLiData, HistoryResponse } from '../types';
+import type { DivinationResult, HuangLiData, HistoryResponse, HistoryDetail } from '../types';
 
 export async function castDivination(question: string): Promise<DivinationResult> {
   return req<DivinationResult>('/divination/cast', {
@@ -99,4 +99,16 @@ export async function getHuangLi(date: string): Promise<HuangLiData> {
 
 export async function getHistory(page = 1): Promise<HistoryResponse> {
   return req<HistoryResponse>(`/divination/history?page=${page}&page_size=50`);
+}
+
+export async function getDivinationDetail(id: string): Promise<HistoryDetail> {
+  return req<HistoryDetail>(`/divination/${id}`);
+}
+
+export async function deleteDivination(id: string): Promise<void> {
+  await req(`/divination/${id}`, { method: 'DELETE' });
+}
+
+export async function clearHistory(): Promise<{ deleted: number }> {
+  return req(`/divination/history/clear`, { method: 'DELETE' });
 }

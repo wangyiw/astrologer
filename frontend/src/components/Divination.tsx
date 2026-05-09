@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { useSSE } from '../hooks/useSSE';
+import { useAnalysisStream } from '../hooks/useAnalysisStream';
 import HexagramDisplay from './HexagramDisplay';
+import Markdown from './Markdown';
 
 export default function Divination() {
   const [question, setQuestion] = useState('');
-  const { hexagram, analysis, loading, error, startDivination, cancel } = useSSE();
+  const { hexagram, analysis, loading, error, startStream, cancel } = useAnalysisStream();
 
   function handleCast() {
-    startDivination(question);
+    startStream('/api/divination/cast/stream', { question });
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Enter' && !loading) {
-      handleCast();
-    }
+    if (e.key === 'Enter' && !loading) handleCast();
   }
 
   return (
@@ -58,7 +57,6 @@ export default function Divination() {
         </p>
       </div>
 
-      {/* Loading State */}
       {loading && !hexagram && (
         <div className="text-center py-16">
           <div className="text-6xl mb-4">🪵</div>
@@ -67,27 +65,22 @@ export default function Divination() {
         </div>
       )}
 
-      {/* Error */}
       {error && (
         <div className="bg-yijing-red/10 border border-yijing-red/30 rounded-lg p-4 text-center text-yijing-red">
           {error}
         </div>
       )}
 
-      {/* Hexagram Result */}
       {hexagram && (
         <div className="mb-8">
           <HexagramDisplay result={hexagram} />
         </div>
       )}
 
-      {/* AI Analysis */}
       {analysis && (
         <div className="bg-yijing-panel/80 backdrop-blur rounded-xl border border-yijing-border p-6">
           <div className="text-yijing-gold font-bold mb-4 text-center">AI 解卦</div>
-          <div className="text-yijing-text leading-relaxed text-sm whitespace-pre-wrap">
-            {analysis}
-          </div>
+          <Markdown content={analysis} />
         </div>
       )}
 

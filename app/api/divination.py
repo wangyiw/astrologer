@@ -117,11 +117,30 @@ async def coin_divination_stream(body: dict = {}):
             "interpretation_rule": rules["rule"],
         }
         yield f"data: {json.dumps({'type': 'hexagram', 'data': hexagram_data}, ensure_ascii=False)}\n\n"
+
+        # Stream AI analysis and accumulate full text
+        analysis_parts: list[str] = []
         try:
             async for chunk in analyze_divination_stream(result, question):
                 yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
+                if chunk.get("type") == "content" and chunk.get("content"):
+                    analysis_parts.append(chunk["content"])
         except Exception as e:
             yield f"data: {json.dumps({'type': 'error', 'content': str(e)}, ensure_ascii=False)}\n\n"
+
+        # Save accumulated analysis to DB
+        full_analysis = "".join(analysis_parts).strip()
+        if full_analysis and record_id:
+            try:
+                db2 = next(get_db())
+                from app.models.entity.divination import DivinationRecord
+                rec = db2.query(DivinationRecord).filter(DivinationRecord.id == record_id).first()
+                if rec:
+                    rec.ai_analysis = full_analysis
+                    db2.commit()
+            finally:
+                db2.close()
+
         yield f"data: {json.dumps({'type': 'done', 'content': ''})}\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
@@ -218,13 +237,27 @@ async def cast_stream(body: CastDivinationRequest = CastDivinationRequest()):
         }
         yield f"data: {json.dumps({'type': 'hexagram', 'data': hexagram_data}, ensure_ascii=False)}\n\n"
 
-        # Stream AI analysis
+        # Stream AI analysis and accumulate
+        analysis_parts: list[str] = []
         try:
-            async for chunk in analyze_divination_stream(result, body.question):
+            async for chunk in analyze_divination_stream(result, question):
                 yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
-
+                if chunk.get("type") == "content" and chunk.get("content"):
+                    analysis_parts.append(chunk["content"])
         except Exception as e:
             yield f"data: {json.dumps({'type': 'error', 'content': str(e)}, ensure_ascii=False)}\n\n"
+
+        full_analysis = "".join(analysis_parts).strip()
+        if full_analysis and record_id:
+            try:
+                db2 = next(get_db())
+                from app.models.entity.divination import DivinationRecord
+                rec = db2.query(DivinationRecord).filter(DivinationRecord.id == record_id).first()
+                if rec:
+                    rec.ai_analysis = full_analysis
+                    db2.commit()
+            finally:
+                db2.close()
 
         yield f"data: {json.dumps({'type': 'done', 'content': ''})}\n\n"
 
@@ -261,6 +294,19 @@ async def get_history(page: int = 1, page_size: int = 20):
         db.close()
 
 
+@router.delete("/divination/history/clear")
+async def clear_history():
+    try:
+        db = next(get_db())
+        from app.models.entity.divination import DivinationRecord
+        count = db.query(DivinationRecord).count()
+        db.query(DivinationRecord).delete()
+        db.commit()
+        return ok(data={"deleted": count})
+    finally:
+        db.close()
+
+
 @router.get("/divination/{record_id}")
 async def get_divination(record_id: str):
     try:
@@ -270,16 +316,43 @@ async def get_divination(record_id: str):
         if not record:
             raise HTTPException(status_code=404, detail="Record not found")
 
-        return ok(data={
+        original = HEXAGRAMS[record.original_hexagram_id]
+        data = {
             "id": record.id,
             "question": record.question,
             "lines": record.lines,
             "original_hexagram_id": record.original_hexagram_id,
             "original_hexagram_name": record.original_hexagram_name,
+            "original_hexagram_symbol": original["symbol"],
+            "original_hexagram_guaci": original["guaci"],
+            "changed_hexagram_id": record.changed_hexagram_id,
+            "changed_hexagram_name": record.changed_hexagram_name,
             "changing_lines": record.changing_lines or [],
+            "changing_count": len(record.changing_lines or []),
             "ai_analysis": record.ai_analysis,
             "created_at": record.created_at.isoformat() if record.created_at else None,
-        })
+        }
+        if record.changed_hexagram_id:
+            changed = HEXAGRAMS[record.changed_hexagram_id]
+            data["changed_hexagram_symbol"] = changed["symbol"]
+            data["changed_hexagram_guaci"] = changed["guaci"]
+
+        return ok(data=data)
+    finally:
+        db.close()
+
+
+@router.delete("/divination/{record_id}")
+async def delete_divination(record_id: str):
+    try:
+        db = next(get_db())
+        from app.models.entity.divination import DivinationRecord
+        record = db.query(DivinationRecord).filter(DivinationRecord.id == record_id).first()
+        if not record:
+            raise HTTPException(status_code=404, detail="Record not found")
+        db.delete(record)
+        db.commit()
+        return ok(data={"deleted": record_id})
     finally:
         db.close()
 

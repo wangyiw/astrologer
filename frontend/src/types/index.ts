@@ -61,6 +61,24 @@ export interface HistoryItem {
   created_at: string;
 }
 
+export interface HistoryDetail {
+  id: string;
+  question: string;
+  lines: number[];
+  original_hexagram_id: number;
+  original_hexagram_name: string;
+  original_hexagram_symbol: string;
+  original_hexagram_guaci: string;
+  changed_hexagram_id: number | null;
+  changed_hexagram_name: string | null;
+  changed_hexagram_symbol: string | null;
+  changed_hexagram_guaci: string | null;
+  changing_lines: number[];
+  changing_count: number;
+  ai_analysis: string | null;
+  created_at: string;
+}
+
 export interface HistoryResponse {
   items: HistoryItem[];
   total: number;
